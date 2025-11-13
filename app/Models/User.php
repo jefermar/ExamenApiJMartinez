@@ -2,47 +2,75 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Models\Cart;
+use App\Models\Company;
+use App\Models\Delivery;
+use App\Models\Order;
+use App\Models\Role;
+use App\Traits\HasSmartBasic;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Model;
 
-class User extends Authenticatable
+class User extends Model
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, HasSmartBasic;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
+    protected $table = 'users';
+
     protected $fillable = [
         'name',
+        'lastname',
         'email',
-        'password',
+        'country',
+        'phone'
     ];
 
     /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
+     * Relación hasMany con Delivery
+     * Foreign key: user_id
      */
-    protected $hidden = [
-        'password',
-        'remember_token',
-    ];
-
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
-    protected function casts(): array
+    public function deliveries()
     {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-        ];
+        return $this->hasOne(Delivery::class, 'user_id');
+    }
+
+
+    /**
+     * Relación hasMany con Company
+     * Foreign key: user_id
+     */
+    public function companies()
+    {
+        return $this->hasOne(Company::class, 'user_id');
+    }
+
+
+    /**
+     * Relación hasMany con Cart
+     * Foreign key: user_id
+     */
+    public function carts()
+    {
+        return $this->hasMany(Cart::class, 'user_id');
+    }
+
+
+    /**
+     * Relación hasMany con Order
+     * Foreign key: user_id
+     */
+    public function orders()
+    {
+        return $this->hasMany(Order::class, 'user_id');
+    }
+
+
+    /**
+     * Relación belongsToMany con Role
+     * Tabla pivot: roles_users
+     */
+    public function roles()
+    {
+        return $this->belongsToMany(Role::class, 'roles_users');
     }
 }
